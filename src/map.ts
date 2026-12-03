@@ -33,7 +33,53 @@ const WAYPOINTS: Record<string, [number, number]> = {
   Jodhpur: [26.24, 73.02],
   Jaipur: [26.91, 75.79],
   Guwahati: [26.14, 91.74],
+  Kolkata: [22.57, 88.36],
+  Chennai: [13.08, 80.27],
+  Rameshwaram: [9.26, 78.9],
 };
+
+/** [lon, lat]. Kolkata to Kanyakumari, just inland of the drawn east coast. */
+const EAST_RETURN: Array<[number, number]> = [
+  [88.36, 22.57],
+  [88.5, 21.99],
+  [88.42, 21.78],
+  [87.78, 21.7],
+  [87.37, 21.63],
+  [86.95, 21.56],
+  [86.57, 21.49],
+  [86.58, 21.42],
+  [86.55, 21.15],
+  [86.49, 20.65],
+  [86.04, 20.15],
+  [84.97, 19.65],
+  [84.29, 19.15],
+  [83.82, 18.65],
+  [83.3, 18.15],
+  [82.7, 17.65],
+  [81.94, 17.15],
+  [81.74, 16.65],
+  [80.83, 16.15],
+  [79.77, 15.65],
+  [79.58, 15.15],
+  [79.65, 14.65],
+  [79.73, 14.15],
+  [79.79, 13.65],
+  [79.88, 13.32],
+  [80.27, 13.08],
+  [79.78, 12.62],
+  [79.48, 11.8],
+  [79.38, 11],
+  [79.28, 10.35],
+  [78.88, 9.9],
+  [78.62, 9.55],
+  [78.7, 9.38],
+  [78.9, 9.26],
+  [78.62, 9.12],
+  [78.1, 8.92],
+  [77.82, 8.55],
+  [77.66, 8.25],
+  [77.55, 8.08],
+];
 
 function svgEl<K extends keyof SVGElementTagNameMap>(
   name: K,
@@ -152,6 +198,7 @@ export function mountMap(
     placeOf("Guwahati"),
     pointOf(byId, "chakma"),
     pointOf(byId, "river"),
+    ...EAST_RETURN.map(([lon, lat]) => project(lon, lat)),
   ]);
   routes.append(svgEl("path", { d: before, class: "line-before" }));
   routes.append(svgEl("path", { d: call, class: "line-call" }));
@@ -172,10 +219,15 @@ export function mountMap(
     text.textContent = label;
     names.append(text);
   }
-  for (const name of ["Lahore", "Mysuru", "Jodhpur", "Jaipur", "Guwahati"] as const) {
+  const labelNudge: Partial<Record<keyof typeof WAYPOINTS, [number, number]>> = {
+    Chennai: [18, 28],
+    Rameshwaram: [10, 16],
+  };
+  for (const name of ["Lahore", "Mysuru", "Jodhpur", "Jaipur", "Guwahati", "Kolkata", "Chennai", "Rameshwaram"] as const) {
     const [x, y] = placeOf(name);
+    const [dx, dy] = labelNudge[name] ?? [7, -6];
     names.append(svgEl("circle", { cx: String(x), cy: String(y), r: "2.2", class: "waypoint" }));
-    const text = svgEl("text", { x: String(x + 7), y: String(y - 6), class: "waypoint-label" });
+    const text = svgEl("text", { x: String(x + dx), y: String(y + dy), class: "waypoint-label" });
     text.textContent = name;
     names.append(text);
   }
